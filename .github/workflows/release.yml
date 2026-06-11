@@ -1,0 +1,31 @@
+name: Release Rust Binary
+
+on:
+    push:
+        tags:
+            - "v*" # Triggers whenever you push a version tag like v1.0.0
+
+jobs:
+    build-and-release:
+        runs-on: windows-latest
+        permissions:
+            contents: write # Grants permission to attach files to your release page
+
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            - name: Install Rust Toolchain
+              uses: dtolnay/rust-toolchain@stable
+
+            - name: Run Production Optimization Build
+              run: cargo build --release
+
+            - name: Package Binary and Installer into GitHub Release
+              uses: softprops/action-gh-release@v2
+              with:
+                  # This automatically seeks your freshly compiled .exe
+                  # Add your Inno Setup installer path here too if you compile it!
+                  files: target/release/*.exe
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
